@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import PaginatedTable from "../../components/PaginatedTable";
 import AddCategory from "./AddCategory";
-import { getCategoriesServices } from "../../services/category";
+import {
+  deleteCategoryService,
+  getCategoriesServices,
+} from "../../services/category";
 import ShowInMenu from "./tableAdditions/ShowInMenu";
 import Actions from "./tableAdditions/Actions";
 import { Outlet, useParams } from "react-router-dom";
 import { dateToJalali } from "../../utils/convertDate";
+import { Alert, Confirm } from "../../utils/alert";
 
 const CategoryTable = () => {
   const params = useParams();
@@ -24,6 +28,26 @@ const CategoryTable = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDeleteCategory = async (rowData) => {
+    if (
+      await Confirm(
+        "حذف دسته بندی",
+        `ایا از حذف ${rowData.title} اطمینان دارید؟`,
+      )
+    )
+      try {
+        {
+          const res = deleteCategoryService(rowData.id);
+          if ((await res).status == 200) {
+            setForceRender((last) => last + 1);
+            Alert("انجام شد", "ok", "success");
+          }
+        }
+      } catch (error) {
+        console.log(error);
+      }
   };
 
   useEffect(() => {
@@ -47,7 +71,12 @@ const CategoryTable = () => {
     },
     {
       title: "عملیات",
-      elements: (rowData) => <Actions rowData={rowData} />,
+      elements: (rowData) => (
+        <Actions
+          rowData={rowData}
+          handleDeleteCategory={handleDeleteCategory}
+        />
+      ),
     },
   ];
 

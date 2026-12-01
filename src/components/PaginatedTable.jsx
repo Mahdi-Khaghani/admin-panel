@@ -88,7 +88,7 @@ const PaginatedTable = ({
           </tbody>
         </table>
       ) : (
-        <h5 className="text-center">هیچ دسته بندی یافت نشد</h5>
+        <h5 className="text-center">هیچ رکوردی یافت نشد</h5>
       )}
 
       {pages.length > 1 ? (

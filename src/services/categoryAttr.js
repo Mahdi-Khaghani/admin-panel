@@ -11,3 +11,7 @@ export const addcategoryAttrService = (categoryId, data) => {
     data,
   );
 };
+
+export const editCategoryAttrsService = (attrId,data) => {
+  return httpService(`/admin/categories/attributes/${attrId}`, "put",data);
+};

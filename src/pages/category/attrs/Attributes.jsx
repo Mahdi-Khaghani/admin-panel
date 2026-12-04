@@ -4,7 +4,11 @@ import PaginatedTable from "../../../components/PaginatedTable";
 import ShowInFilter from "./ShowInFilter";
 import AttrAction from "./AttrAction";
 import PrevPageButton from "../../../components/PrevPageButton";
-import { addcategoryAttrService, getCategoryAttrsService } from "../../../services/categoryAttr";
+import {
+  addcategoryAttrService,
+  editCategoryAttrsService,
+  getCategoryAttrsService,
+} from "../../../services/categoryAttr";
 import { Form, Formik } from "formik";
 import * as Yup from "yup";
 import FormikControl from "../../../components/form/FormikControl";
@@ -17,19 +21,40 @@ const initialValues = {
   in_filter: true,
 };
 
-const onSubmit = async(values, actions,categoryId,setData) => {
-  try{
+const onSubmit = async (
+  values,
+  actions,
+  categoryId,
+  setData,
+  attrToEdit,
+  setAttrToEdit,
+) => {
+  try {
     values = {
       ...values,
-      in_filter : values.in_filter ? 1 : 0
+      in_filter: values.in_filter ? 1 : 0,
+    };
+    if (attrToEdit) {
+      const res = await editCategoryAttrsService(attrToEdit.id, values);
+      if (res.status == 200) {
+        setData((oldData) => {
+          const newData = [...oldData];
+          const index = newData.findIndex((d) => d.id == attrToEdit.id);
+          newData[index] = res.data.data;
+          return newData;
+        });
+        Alert("انجام شد", res.data.message, "success");
+        setAttrToEdit(null);
+      }
+    } else {
+      const res = await addcategoryAttrService(categoryId, values);
+      if (res.status == 201) {
+        Alert("انجام شد", res.data.message, "success");
+        setData((oldData) => [...oldData, res.data.data]);
+      }
     }
-    const res = await addcategoryAttrService(categoryId,values)
-    if(res.status == 201){
-      Alert("انجام شد",res.data.message,"success");
-      setData((oldData) => [...oldData,res.data.data])
-    }
-  }catch(error){
-    console.log(error.message)
+  } catch (error) {
+    console.log(error.message);
   }
 };
 
@@ -44,9 +69,11 @@ const validationSchema = Yup.object({
   in_filter: Yup.boolean(),
 });
 
-const AddAttributes = () => {
+const Attributes = () => {
   const location = useLocation();
   const [data, setData] = useState([]);
+  const [attrToEdit, setAttrToEdit] = useState(null);
+  const [reIntialValues, setReIntialValues] = useState(null);
 
   const [loading, setLoading] = useState(false);
 
@@ -63,7 +90,13 @@ const AddAttributes = () => {
     },
     {
       title: "عملیات",
-      elements: (rowData) => <AttrAction rowData={rowData} />,
+      elements: (rowData) => (
+        <AttrAction
+          rowData={rowData}
+          attrToEdit={attrToEdit}
+          setAttrToEdit={setAttrToEdit}
+        />
+      ),
     },
   ];
 
@@ -87,6 +120,16 @@ const AddAttributes = () => {
     }
   };
   useEffect(() => {
+    if (attrToEdit) {
+      setReIntialValues({
+        title: attrToEdit.title,
+        unit: attrToEdit.unit,
+        in_filter: attrToEdit.in_filter ? true : false,
+      });
+    } else setReIntialValues(null);
+  }, [attrToEdit]);
+
+  useEffect(() => {
     handleGetCategoriesAttr();
   }, []);
   return (
@@ -101,12 +144,24 @@ const AddAttributes = () => {
       <div className="container">
         <div className="row justify-content-center">
           <Formik
-            initialValues={initialValues}
-            onSubmit={(values, actions) => onSubmit(values, actions,location.state.categoryData.id,setData)}
+            initialValues={reIntialValues || initialValues}
+            onSubmit={(values, actions) =>
+              onSubmit(
+                values,
+                actions,
+                location.state.categoryData.id,
+                setData,
+                attrToEdit,
+                setAttrToEdit,
+              )
+            }
             validationSchema={validationSchema}
+            enableReinitialize
           >
             <Form>
-              <div className="row my-3">
+              <div
+                className={`row my-3 ${attrToEdit ? "alert-danger danger-shadow" : ""} justify-content-center align-items-center is_inline`}
+              >
                 <FormikControl
                   control="input"
                   type="text"
@@ -131,8 +186,17 @@ const AddAttributes = () => {
                     label="نمایش در فیلتر"
                   />
                 </div>
-                <div className="col-4 col-lg-2 d-flex justify-content-center align-items-start my-1">
+                <div className="col-4 col-lg-2 d-flex gap-3 justify-content-center align-items-start my-1">
                   <SubmitButton />
+
+                  {attrToEdit ? (
+                    <button
+                      className="btn btn-sm btn-secondary"
+                      onClick={() => setAttrToEdit(null)}
+                    >
+                      انصراف
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </Form>
@@ -155,4 +219,4 @@ const AddAttributes = () => {
   );
 };
 
-export default AddAttributes;
+export default Attributes;

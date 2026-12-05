@@ -1,4 +1,4 @@
-const AttrAction = ({ rowData, attrToEdit, setAttrToEdit }) => {
+const AttrAction = ({ rowData, attrToEdit, setAttrToEdit ,handleDeleteCategoriesAttr}) => {
   return (
     <div
       className={`text-center ${attrToEdit ? "alert-danger danger-shadow" : ""}`}
@@ -12,6 +12,7 @@ const AttrAction = ({ rowData, attrToEdit, setAttrToEdit }) => {
       <i
         className="fas fa-times text-danger mx-1 hoverable_text pointer has_tooltip"
         title="حذف دسته"
+        onClick={() => handleDeleteCategoriesAttr(rowData)}
       ></i>
     </div>
   );

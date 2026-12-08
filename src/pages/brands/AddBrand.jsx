@@ -1,6 +1,10 @@
+import { Form, Formik } from "formik";
 import ModalContainer from "../../components/ModalContainer";
+import FormikControl from "../../components/form/FormikControl";
+import { initialValues, onSubmit, validationSchema } from "./core";
+import SubmitButton from "../../components/form/SubmitButton";
 
-const AddBrand = () => {
+const AddBrand = ({ setData }) => {
   return (
     <>
       <button
@@ -18,69 +22,43 @@ const AddBrand = () => {
       >
         <div className="container">
           <div className="row justify-content-center">
-            <div className="col-12">
-              <div className="input-group my-3 dir_ltr">
-                <input
+            <Formik
+              initialValues={initialValues}
+              onSubmit={(values, actions) => onSubmit(values, actions, setData)}
+              validationSchema={validationSchema}
+            >
+              <Form>
+                <FormikControl
+                  control="input"
                   type="text"
-                  className="form-control"
-                  placeholder="کیبرد را در حالت لاتین قرار دهید"
+                  name="original_name"
+                  label="عنوان لاتین"
+                  placeholder="کیبورد را در حالت لاتین قرار دهید"
                 />
-                <span className="input-group-text w_8rem justify-content-center">
-                  عنوان لاتیتن برند
-                </span>
-              </div>
-            </div>
-            <div className="col-12">
-              <div className="input-group my-3 dir_ltr">
-                <input
+                <FormikControl
+                  control="input"
                   type="text"
-                  className="form-control"
-                  placeholder="کیبرد را در حالت فارسی قرار دهید"
+                  name="persian_name"
+                  label="عنوان فارسی"
+                  placeholder="کیبورد را در حالت لاتین قرار دهید"
                 />
-                <span className="input-group-text w_8rem justify-content-center">
-                  عنوان فارسی برند
-                </span>
-              </div>
-            </div>
-            <div className="col-12">
-              <div className="input-group my-3 dir_ltr">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="متن کوتاه در مورد برند"
+                <FormikControl
+                  control="textarea"
+                  name="descriptions"
+                  label="توضیحات"
+                  placeholder="توضیحات"
                 />
-                <span className="input-group-text w_8rem justify-content-center">
-                  توضیحات برند
-                </span>
-              </div>
-            </div>
-            <div className="col-12">
-              <div className="input-group mb-3 dir_ltr">
-                <input
-                  type="file"
-                  className="form-control"
+                <FormikControl
+                  control="file"
+                  name="logo"
+                  label="تصویر"
                   placeholder="تصویر"
                 />
-                <span className="input-group-text w_6rem justify-content-center">
-                  تصویر
-                </span>
-              </div>
-            </div>
-            <div className="col-12">
-              <div className="input-group mb-3 dir_ltr">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="یک کلمه در مورد تصویر"
-                />
-                <span className="input-group-text w_6rem justify-content-center">
-                  توضیح تصویر
-                </span>
-              </div>
-            </div>
-            <div className="btn_box text-center col-12 col-md-6 col-lg-8 mt-4">
-              <button className="btn btn-primary ">ذخیره</button>
-            </div>
+                <div className="btn_box text-center col-12 col-md-6 col-lg-8 mt-4">
+                  <SubmitButton />
+                </div>
+              </Form>
+            </Formik>
           </div>
         </div>
       </ModalContainer>

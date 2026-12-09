@@ -3,8 +3,21 @@ import ModalContainer from "../../components/ModalContainer";
 import FormikControl from "../../components/form/FormikControl";
 import { initialValues, onSubmit, validationSchema } from "./core";
 import SubmitButton from "../../components/form/SubmitButton";
+import { apiPath } from "../../services/httpService";
+import { useEffect, useState } from "react";
 
-const AddBrand = ({ setData }) => {
+const AddBrand = ({ setData , brandToEdit , setBrandToEdit}) => {
+  const [reInitialValues,setReInitialValues] = useState(null)
+
+  useEffect(() => {
+    if(brandToEdit) setReInitialValues({
+      original_name : brandToEdit.original_name,
+      persian_name : brandToEdit.persian_name || "",
+      descriptions : brandToEdit.descriptions || "",
+      logo : null
+    })
+    else setReInitialValues(null)
+  },[brandToEdit])
   return (
     <>
       <button
@@ -18,14 +31,15 @@ const AddBrand = ({ setData }) => {
       <ModalContainer
         fullScreen={false}
         id="add_brand_modal"
-        title="افزودن برند"
+        title={brandToEdit ? "ویرایش برند" : "افزودن برند"}
       >
         <div className="container">
           <div className="row justify-content-center">
             <Formik
-              initialValues={initialValues}
-              onSubmit={(values, actions) => onSubmit(values, actions, setData)}
+              initialValues={reInitialValues || initialValues}
+              onSubmit={(values, actions) => onSubmit(values, actions, setData , brandToEdit)}
               validationSchema={validationSchema}
+              enableReinitialize
             >
               <Form>
                 <FormikControl
@@ -48,6 +62,11 @@ const AddBrand = ({ setData }) => {
                   label="توضیحات"
                   placeholder="توضیحات"
                 />
+                {brandToEdit ? (
+                  <div className="btn_box text-center col-12 py-3">
+                      <img src={apiPath + "/" + brandToEdit.logo} width="60"/>
+                  </div>
+                ) : null}
                 <FormikControl
                   control="file"
                   name="logo"

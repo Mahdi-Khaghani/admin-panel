@@ -1,4 +1,4 @@
-import { addNewBrandsService } from "../../services/brands";
+import { addNewBrandsService, editBrandsService } from "../../services/brands";
 import { Alert } from "../../utils/alert";
 import * as Yup from "yup";
 
@@ -9,28 +9,35 @@ export const initialValues = {
   logo: null,
 };
 
-export const onSubmit = async (values, actions, setData) => {
-  const res = await addNewBrandsService(values);
-  if (res.status == 201) {
-    Alert("انجام شد", res.data.message, "success");
-    setData((lastData) => [...lastData, res.data.data]);
+export const onSubmit = async (values, actions, setData, brandToEdit) => {
+  if (brandToEdit) {
+    const res = await editBrandsService(brandToEdit.id, values);
+    if (res.status == 200) {
+      Alert("انجام شد", res.data.message, "success");
+      setData((lastData) => {
+        let newData = [...lastData];
+        let index = newData.findIndex((d) => d.id == brandToEdit.id);
+        newData[index] = res.data.data;
+        return newData;
+      });
+    } else {
+      const res = await addNewBrandsService(values);
+      if (res.status == 201) {
+        Alert("انجام شد", res.data.message, "success");
+        setData((lastData) => [...lastData, res.data.data]);
+      }
+    }
   }
 };
 
 export const validationSchema = Yup.object({
   original_name: Yup.string()
     .required("لطفا این قسمت را کامل کنید")
-    .matches(
-      /^[a-zA-Z0-9\s@!%$?&]+$/,
-      "فقط از حروف و اعداد لاتین استفاده شود",
-    ),
+    .matches(/^[a-zA-Z0-9\s@!%$?&]+$/, "فقط از حروف و اعداد لاتین استفاده شود"),
 
   persian_name: Yup.string()
     .required("لطفا این قسمت را کامل کنید")
-    .matches(
-      /^[\u0600-\u06ff\s]+$/,
-      "فقط از حروف فارسی استفاده شود",
-    ),
+    .matches(/^[\u0600-\u06ff\s]+$/, "فقط از حروف فارسی استفاده شود"),
   descriptions: Yup.string().matches(
     /^[\u0600-\u06ff\sa-zA-Z0-9@!%$?&]+$/,
     "فقط از حروف و اعداد استفاده شود",

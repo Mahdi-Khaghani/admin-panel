@@ -6,7 +6,7 @@ import SubmitButton from "../../components/form/SubmitButton";
 import { apiPath } from "../../services/httpService";
 import { useEffect, useState } from "react";
 
-const AddBrand = ({ setData , brandToEdit , setBrandToEdit}) => {
+const AddBrand = ({ setData , brandToEdit}) => {
   const [reInitialValues,setReInitialValues] = useState(null)
 
   useEffect(() => {

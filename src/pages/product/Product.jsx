@@ -1,4 +1,3 @@
-import SetAttributes from "./SetAttributes";
 import TableProduct from "./TableProduct";
 
 const Product = () => {
@@ -9,7 +8,6 @@ const Product = () => {
     >
       <h4 className="text-center my-3">مدیریت محصولات</h4>
       <TableProduct />
-      <SetAttributes/>
     </div>
   );
 };

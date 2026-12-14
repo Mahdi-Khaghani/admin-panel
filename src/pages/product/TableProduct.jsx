@@ -1,115 +1,69 @@
-import PaginatedTable from "../../components/PaginatedTable";
+import { useEffect, useState } from "react";
 import AddProduct from "./AddProduct";
+import PaginatedDataTable from "../../components/PaginatedDataTable";
+import Actions from "./tableAdditional/Actions";
+import { getProductsService } from "../../services/products";
 
 const TableProduct = () => {
-  const data = [
-    {
-      id: "1",
-      categoty: "aaa",
-      title: "bbb",
-      price: "1111",
-      stock: "5",
-      like_count: "2",
-      status: "1",
-    },
-    {
-      id: "2",
-      categoty: "ccc",
-      title: "ddd",
-      price: "2222",
-      stock: "7",
-      like_count: "2",
-      status: "1",
-    },
-    {
-      id: "3",
-      categoty: "ggg",
-      title: "nnn",
-      price: "232",
-      stock: "14",
-      like_count: "9",
-      status: "1",
-    },
-    {
-      id: "4",
-      categoty: "mmm",
-      title: "www",
-      price: "666",
-      stock: "24",
-      like_count: "3",
-      status: "1",
-    },
-    {
-      id: "5",
-      categoty: "zzz",
-      title: "rrr",
-      price: "455",
-      stock: "3",
-      like_count: "10",
-      status: "1",
-    },
-  ];
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [searchChar, setSearchChar] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [countOnPage, setCountOnPage] = useState(5);
+  const [pageCount, setPageCount] = useState(0);
 
   const dataInfo = [
     { field: "id", title: "#" },
+    {
+      field: null,
+      title: "گروه محصول",
+      elements: (rowData) => rowData.categories[0].title,
+    },
     { field: "title", title: "عنوان محصول" },
     { field: "price", title: "قیمت محصول" },
-  ];
-
-  const additionalElemets = () => {
-    return (
-      <>
-        <i
-          className="fas fa-project-diagram text-info mx-1 hoverable_text pointer has_tooltip"
-          title="زیرمجموعه"
-          data-bs-toggle="tooltip"
-          data-bs-placement="top"
-        ></i>
-        <i
-          className="fas fa-edit text-warning mx-1 hoverable_text pointer has_tooltip"
-          title="ویرایش دسته"
-          data-bs-toggle="modal"
-          data-bs-placement="top"
-          data-bs-target="#add_product_modal"
-        ></i>
-        <i
-          className="fas fa-plus text-success mx-1 hoverable_text pointer has_tooltip"
-          title="افزودن ویژگی"
-          data-bs-toggle="modal"
-          data-bs-target="#add_product_attr_modal"
-        ></i>
-        <i
-          className="fas fa-times text-danger mx-1 hoverable_text pointer has_tooltip"
-          title="حذف دسته"
-          data-bs-toggle="tooltip"
-          data-bs-placement="top"
-        ></i>
-      </>
-    );
-  };
-
-  const additionField = [
+    { field: "stock", title: "موجودی" },
     {
+      field: null,
       title: "عملیات",
-      elements: () => additionalElemets(),
+      elements: (rowData) => <Actions rowData={rowData} />,
     },
   ];
 
+  const handleGetProducts = async (page, count, char) => {
+    setLoading(true);
+    const res = await getProductsService(page, count, char);
+    res && setLoading(false);
+    if (res.status == 200) {
+      setData(res.data.data);
+      setPageCount(res.data.last_page);
+    }
+  };
   const searchParams = {
     title: "جستجو",
     placeholder: "قسمتی از عنوان را وارد کنید",
-    searchField: "title",
+  };
+  useEffect(() => {
+    handleGetProducts(currentPage, countOnPage, searchChar);
+  }, [currentPage]);
+
+  const handleSearch = (char) => {
+    setSearchChar(char);
+    handleGetProducts(1, countOnPage, char);
   };
   return (
     <>
-      <PaginatedTable
-        data={data}
+      <PaginatedDataTable
+        tableData={data}
         dataInfo={dataInfo}
-        additionField={additionField}
         searchParams={searchParams}
+        loading={loading}
+        currentPage={currentPage}
+        pageCount={pageCount}
+        handleSearch={handleSearch}
+        setCurrentPage={setCurrentPage}
       >
         <AddProduct />
-      </PaginatedTable>
+      </PaginatedDataTable>
     </>
   );
 };

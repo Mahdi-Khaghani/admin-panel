@@ -2,14 +2,18 @@ import { useEffect, useState } from "react";
 import AddProduct from "./AddProduct";
 import PaginatedDataTable from "../../components/PaginatedDataTable";
 import Actions from "./tableAdditional/Actions";
-import { getProductsService } from "../../services/products";
+import {
+  deleteProductsService,
+  getProductsService,
+} from "../../services/products";
+import { Alert, Confirm } from "../../utils/alert";
 
 const TableProduct = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchChar, setSearchChar] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [countOnPage, setCountOnPage] = useState(5);
+  const [countOnPage, setCountOnPage] = useState(1);
   const [pageCount, setPageCount] = useState(0);
 
   const dataInfo = [
@@ -25,7 +29,7 @@ const TableProduct = () => {
     {
       field: null,
       title: "عملیات",
-      elements: (rowData) => <Actions rowData={rowData} />,
+      elements: (rowData) => <Actions rowData={rowData} handleDeleteProduct={handleDeleteProduct}/>,
     },
   ];
 
@@ -36,6 +40,17 @@ const TableProduct = () => {
     if (res.status == 200) {
       setData(res.data.data);
       setPageCount(res.data.last_page);
+    }
+  };
+  const handleDeleteProduct = async (product) => {
+    if (
+      await Confirm("حذف برند", `آیا از حذف ${product.title} اطمینان دارید؟`)
+    ) {
+      const res = await deleteProductsService(product.id);
+      if (res.status == 200) {
+        Alert("انجام شد", res.data.message, "success");
+        handleGetProducts(currentPage,countOnPage,searchChar)
+      }
     }
   };
   const searchParams = {

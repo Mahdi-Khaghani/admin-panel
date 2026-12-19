@@ -1,43 +1,79 @@
-import ModalContainer from "../../components/ModalContainer";
+import { Form, Formik } from "formik";
+import { initialValues, onSubmit, validationSchema } from "./core";
+import FormikControl from "../../components/form/FormikControl";
+import { useEffect, useState } from "react";
+import { getCategoriesServices } from "../../services/category";
+import SpinnerLoad from "../../components/SpinnerLoad";
 
 const AddProduct = () => {
+  const [parentCategories, setParentCategories] = useState([]);
+  const [maincategories, setMaincategories] = useState(null);
+  const getAllParentCategories = async () => {
+    const res = await getCategoriesServices();
+    if (res.status == 200) {
+      setParentCategories(
+        res.data.data.map((d) => {
+          return { id: d.id, value: d.title };
+        }),
+      );
+    }
+  };
+
+  const handleSetMainCategories = async (value) => {
+    setMaincategories("waiting");
+    if (value > 0) {
+      const res = await getCategoriesServices(value);
+      if (res.status == 200) {
+        setMaincategories(
+          res.data.data.map((d) => {
+            return { id: d.id, value: d.title };
+          }),
+        );
+      }
+    } else {
+      setMaincategories(null);
+    }
+  };
+
+  useEffect(() => {
+    getAllParentCategories();
+  }, []);
   return (
-    <>
-      <button
-        className="btn btn-success d-flex justify-content-center align-items-center"
-        data-bs-toggle="modal"
-        data-bs-target="#add_product_modal"
-      >
-        <i className="fas fa-plus text-light"></i>
-      </button>
-      <ModalContainer
-        fullScreen={true}
-        id="add_product_modal"
-        title="افزودن محصول جدید"
-      >
+    <Formik
+      initialValues={initialValues}
+      onSubmit={(values, actions) => onSubmit(values, actions)}
+      validationSchema={validationSchema}
+    >
+      <Form>
         <div className="container">
+          <h4 className="text-center my-3">افزودن محصول جدید</h4>
           <div className="row justify-content-center">
+            {parentCategories.length > 0 ? (
+              <FormikControl
+                className="col-12 col-md-6 col-lg-8"
+                control="select"
+                name="parentCats"
+                options={parentCategories}
+                label="دسته والد"
+                firstItem="دسته مورد نظر را انتخاب کنید..."
+                handleOnChange={handleSetMainCategories}
+              />
+            ) : null}
+
             <div className="col-12 col-md-6 col-lg-8">
-              <div className="input-group mb-2 dir_ltr">
-                <select type="text" className="form-control">
-                  <option value="1">انتخاب دسته محصول</option>
-                  <option value="1">دسته شماره 1</option>
-                </select>
-                <span className="input-group-text w_6rem justify-content-center">
-                  دسته
-                </span>
-              </div>
-              <div className="col-12 col-md-6 col-lg-8">
-                <span className="chips_elem">
-                  <i className="fas fa-times text-danger"></i>
-                  دسته فلان
-                </span>
-                <span className="chips_elem">
-                  <i className="fas fa-times text-danger"></i>
-                  دسته فلان
-                </span>
-              </div>
+              {maincategories == "waiting" ? (
+                <SpinnerLoad isSmall={true} colorClass={"text-primary"} />
+              ) : maincategories != null ? (
+                <FormikControl
+                  control="select"
+                  name="mainCats"
+                  options={maincategories}
+                  label="دسته والد"
+                  firstItem="دسته مورد نظر را انتخاب کنید..."
+                />
+              ) : null}
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group my-3 dir_ltr">
                 <input
@@ -50,6 +86,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <input
@@ -62,6 +99,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <input
@@ -74,6 +112,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <span className="input-group-text justify-content-center">
@@ -95,6 +134,7 @@ const AddProduct = () => {
                 </datalist>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-2 dir_ltr">
                 <input
@@ -118,6 +158,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-2 dir_ltr">
                 <input
@@ -146,6 +187,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <textarea
@@ -159,6 +201,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <input
@@ -171,6 +214,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <input
@@ -183,6 +227,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <input
@@ -195,6 +240,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <input
@@ -207,6 +253,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8">
               <div className="input-group mb-3 dir_ltr">
                 <input
@@ -219,6 +266,7 @@ const AddProduct = () => {
                 </span>
               </div>
             </div>
+
             <div className="col-12 col-md-6 col-lg-8 row justify-content-center">
               <div className="form-check form-switch col-5 col-md-2">
                 <input
@@ -234,13 +282,14 @@ const AddProduct = () => {
                 </label>
               </div>
             </div>
+
             <div className="btn_box text-center col-12 col-md-6 col-lg-8 mt-4">
               <button className="btn btn-primary ">ذخیره</button>
             </div>
           </div>
         </div>
-      </ModalContainer>
-    </>
+      </Form>
+    </Formik>
   );
 };
 

@@ -8,14 +8,6 @@ import {
 } from "../../services/guarantee";
 import { Alert, Confirm } from "../../utils/alert";
 
-const dataInfo = [
-  { field: "id", title: "#" },
-  { field: "title", title: "عنوان" },
-  { field: "descriptions", title: "توضیحات" },
-  { field: "length", title: "مدت گارانتی" },
-  { field: "length_unit", title: "واحد" },
-];
-
 const searchParams = {
   title: "جستجو",
   placeholder: "قسمتی از عنوان را وارد کنید",
@@ -26,8 +18,14 @@ const GuarantiesTable = () => {
   const [loading, setLoading] = useState(false);
   const [guaranteeToEdit, setGuaranteeToEdit] = useState(null);
 
-  const additionField = [
+  const dataInfo = [
+    { field: "id", title: "#" },
+    { field: "title", title: "عنوان" },
+    { field: "descriptions", title: "توضیحات" },
+    { field: "length", title: "مدت گارانتی" },
+    { field: "length_unit", title: "واحد" },
     {
+      field: null,
       title: "عملیات",
       elements: (rowData) => (
         <Actions
@@ -66,12 +64,15 @@ const GuarantiesTable = () => {
       <PaginatedTable
         data={data}
         loading={loading}
-        additionField={additionField}
         searchParams={searchParams}
         numOfPage={8}
         dataInfo={dataInfo}
       >
-        <AddGuaranties setData={setData} guaranteeToEdit={guaranteeToEdit} setGuaranteeToEdit={setGuaranteeToEdit}/>
+        <AddGuaranties
+          setData={setData}
+          guaranteeToEdit={guaranteeToEdit}
+          setGuaranteeToEdit={setGuaranteeToEdit}
+        />
       </PaginatedTable>
     </>
   );

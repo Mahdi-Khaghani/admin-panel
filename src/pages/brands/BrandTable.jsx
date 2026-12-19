@@ -9,13 +9,6 @@ import {
 } from "../../services/brands";
 import { Alert, Confirm } from "../../utils/alert";
 
-const dataInfo = [
-  { field: "id", title: "#" },
-  { field: "original_name", title: "عنوان لاتین" },
-  { field: "persian_name", title: "نام فارسی" },
-  { field: "descriptions", title: "توضیحات" },
-];
-
 const searchParams = {
   title: "جستجو",
   placeholder: "قسمتی از عنوان را وارد کنید",
@@ -26,7 +19,11 @@ const BrandTable = () => {
   const [loading, setLoading] = useState(false);
   const [brandToEdit, setBrandToEdit] = useState(null);
 
-  const additionField = [
+  const dataInfo = [
+    { field: "id", title: "#" },
+    { field: "original_name", title: "عنوان لاتین" },
+    { field: "persian_name", title: "نام فارسی" },
+    { field: "descriptions", title: "توضیحات" },
     {
       title: "لوگو",
       elements: (rowData) =>
@@ -37,11 +34,14 @@ const BrandTable = () => {
     {
       title: "عملیات",
       elements: (rowData) => (
-        <Actions rowData={rowData} handleDeleteBrand={handleDeleteBrand} setBrandToEdit={setBrandToEdit} />
+        <Actions
+          rowData={rowData}
+          handleDeleteBrand={handleDeleteBrand}
+          setBrandToEdit={setBrandToEdit}
+        />
       ),
     },
   ];
-
   const handleGetBrands = async () => {
     setLoading(true);
     const res = await getAllBrandsService();
@@ -73,7 +73,6 @@ const BrandTable = () => {
     <PaginatedTable
       data={data}
       loading={loading}
-      additionField={additionField}
       numOfPage={8}
       searchParams={searchParams}
       dataInfo={dataInfo}

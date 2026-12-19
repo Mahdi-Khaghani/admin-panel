@@ -7,6 +7,7 @@ import {
   getProductsService,
 } from "../../services/products";
 import { Alert, Confirm } from "../../utils/alert";
+import { Link } from "react-router-dom";
 
 const TableProduct = () => {
   const [data, setData] = useState([]);
@@ -29,7 +30,9 @@ const TableProduct = () => {
     {
       field: null,
       title: "عملیات",
-      elements: (rowData) => <Actions rowData={rowData} handleDeleteProduct={handleDeleteProduct}/>,
+      elements: (rowData) => (
+        <Actions rowData={rowData} handleDeleteProduct={handleDeleteProduct} />
+      ),
     },
   ];
 
@@ -49,7 +52,7 @@ const TableProduct = () => {
       const res = await deleteProductsService(product.id);
       if (res.status == 200) {
         Alert("انجام شد", res.data.message, "success");
-        handleGetProducts(currentPage,countOnPage,searchChar)
+        handleGetProducts(currentPage, countOnPage, searchChar);
       }
     }
   };
@@ -77,7 +80,11 @@ const TableProduct = () => {
         handleSearch={handleSearch}
         setCurrentPage={setCurrentPage}
       >
-        <AddProduct />
+        <Link to="/products/add-product">
+          <span className="btn btn-success d-flex justify-content-center align-items-center">
+            <i className="fas fa-plus text-light"></i>
+          </span>
+        </Link>
       </PaginatedDataTable>
     </>
   );

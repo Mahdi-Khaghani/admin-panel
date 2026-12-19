@@ -7,7 +7,6 @@ const PaginatedTable = ({
   children,
   data,
   dataInfo,
-  additionField,
   searchParams,
   loading,
 }) => {
@@ -62,27 +61,21 @@ const PaginatedTable = ({
         <table className="table table-responsive text-center table-hover table-bordered">
           <thead className="table-secondary">
             <tr>
-              {dataInfo.map((i) => (
-                <th key={i.field}>{i.title}</th>
+              {dataInfo.map((i, index) => (
+                <th key={i.field || `notField_${index}`}>{i.title}</th>
               ))}
-              {additionField
-                ? additionField.map((a, index) => (
-                    <th key={a.id + "_" + index}>{a.title}</th>
-                  ))
-                : null}
             </tr>
           </thead>
           <tbody>
             {tableData.map((d) => (
               <tr key={d.id}>
-                {dataInfo.map((i) => (
-                  <td key={i.field + "_" + d.id}>{d[i.field]}</td>
-                ))}
-                {additionField
-                  ? additionField.map((a, index) => (
-                      <td key={a.id + "_" + index}>{a.elements(d)}</td>
-                    ))
-                  : null}{" "}
+                {dataInfo.map((i, index) => {
+                  return i.field ? (
+                    <td key={i.field + "_" + d.id}>{d[i.field]}</td>
+                  ) : (
+                    <td key={i.id + "_" + index}>{i.elements(d)}</td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

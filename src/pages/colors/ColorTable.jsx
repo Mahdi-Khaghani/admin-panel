@@ -5,12 +5,6 @@ import Actions from "./tableAdditions/Action";
 import { deleteColorsServices, getColorsServices } from "../../services/color";
 import { Alert, Confirm } from "../../utils/alert";
 
-const dataInfo = [
-  { field: "id", title: "#" },
-  { field: "title", title: "عنوان" },
-  { field: "code", title: "کد رنگ" },
-];
-
 const searchParams = {
   title: "جستجو",
   placeholder: "قسمتی از عنوان را وارد کنید",
@@ -21,7 +15,10 @@ const ColorTable = () => {
   const [loading, setLoading] = useState(false);
   const [colorToEdit, setColorToEdit] = useState(null);
 
-  const additionField = [
+  const dataInfo = [
+    { field: "id", title: "#" },
+    { field: "title", title: "عنوان" },
+    { field: "code", title: "کد رنگ" },
     {
       title: "رنگ",
       elements: (rowData) => (
@@ -73,10 +70,13 @@ const ColorTable = () => {
         loading={loading}
         searchParams={searchParams}
         dataInfo={dataInfo}
-        additionField={additionField}
         numOfPage={8}
       >
-        <AddColor setColorToEdit={setColorToEdit} colorToEdit={colorToEdit} setData={setData}/>
+        <AddColor
+          setColorToEdit={setColorToEdit}
+          colorToEdit={colorToEdit}
+          setData={setData}
+        />
       </PaginatedTable>
     </>
   );

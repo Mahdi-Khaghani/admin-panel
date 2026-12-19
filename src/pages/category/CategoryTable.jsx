@@ -58,9 +58,6 @@ const CategoryTable = () => {
     { field: "id", title: "#" },
     { field: "title", title: "عنوان محصول" },
     { field: "parent_id", title: "والد" },
-  ];
-
-  const additionField = [
     {
       title: "تاریخ",
       elements: (rowData) => dateToJalali(rowData.created_At),
@@ -92,7 +89,6 @@ const CategoryTable = () => {
       <PaginatedTable
         data={data}
         dataInfo={dataInfo}
-        additionField={additionField}
         searchParams={searchParams}
         loading={loading}
       >

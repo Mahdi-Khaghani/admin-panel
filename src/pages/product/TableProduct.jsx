@@ -8,6 +8,7 @@ import {
 } from "../../services/products";
 import { Alert, Confirm } from "../../utils/alert";
 import { Link } from "react-router-dom";
+import AddButtonLink from "../../components/AddButtonLink";
 
 const TableProduct = () => {
   const [data, setData] = useState([]);
@@ -80,11 +81,7 @@ const TableProduct = () => {
         handleSearch={handleSearch}
         setCurrentPage={setCurrentPage}
       >
-        <Link to="/products/add-product">
-          <span className="btn btn-success d-flex justify-content-center align-items-center">
-            <i className="fas fa-plus text-light"></i>
-          </span>
-        </Link>
+        <AddButtonLink href={"/products/add-product"} />
       </PaginatedDataTable>
     </>
   );

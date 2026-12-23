@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import AddProduct from "./AddProduct";
 import PaginatedDataTable from "../../components/PaginatedDataTable";
 import Actions from "./tableAdditional/Actions";
 import {
@@ -7,7 +6,6 @@ import {
   getProductsService,
 } from "../../services/products";
 import { Alert, Confirm } from "../../utils/alert";
-import { Link } from "react-router-dom";
 import AddButtonLink from "../../components/AddButtonLink";
 
 const TableProduct = () => {

@@ -1,16 +1,14 @@
-import { ErrorMessage, Form, Formik } from "formik";
+import { Form, Formik } from "formik";
 import { initialValues, onSubmit, validationSchema } from "./core";
 import FormikControl from "../../components/form/FormikControl";
 import { useEffect, useState } from "react";
 import { getCategoriesServices } from "../../services/category";
 import SpinnerLoad from "../../components/SpinnerLoad";
-import FormikError from "../../components/form/FormikError";
 import PrevPageButton from "../../components/PrevPageButton";
 
 const AddProduct = () => {
   const [parentCategories, setParentCategories] = useState([]);
   const [maincategories, setMaincategories] = useState(null);
-  const [selectedCategories, setSelectedCategories] = useState([]);
   const getAllParentCategories = async () => {
     const res = await getCategoriesServices();
     if (res.status == 200) {
@@ -38,30 +36,6 @@ const AddProduct = () => {
     }
   };
 
-  const handleSelectCategory = (value, formik) => {
-    setSelectedCategories((oldData) => {
-      if (oldData.findIndex((d) => d.id == value) == -1) {
-        const newData = [
-          ...oldData,
-          maincategories.filter((c) => c.id == value)[0],
-        ];
-        const selectIds = newData.map((nd) => nd.id);
-        formik.setFieldValue("category_ids", selectIds.join("-"));
-        return newData;
-      } else {
-        return oldData;
-      }
-    });
-  };
-
-  const handleRemoveFromSelectedCategories = (categoryId, formik) => {
-    setSelectedCategories((oldData) => {
-      let newData = oldData.filter((d) => d.id != categoryId);
-      const selectIds = newData.map((nd) => nd.id);
-      formik.setFieldValue("category_ids", selectIds.join("-"));
-      return newData;
-    });
-  };
   useEffect(() => {
     getAllParentCategories();
   }, []);
@@ -92,38 +66,19 @@ const AddProduct = () => {
                   />
                 ) : null}
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  {maincategories == "waiting" ? (
-                    <SpinnerLoad isSmall={true} colorClass={"text-primary"} />
-                  ) : maincategories != null ? (
-                    <FormikControl
-                      control="select"
-                      name="mainCats"
-                      options={maincategories}
-                      label="دسته والد"
-                      firstItem="دسته مورد نظر را انتخاب کنید..."
-                      handleOnChange={handleSelectCategory}
-                    />
-                  ) : null}
-                  <ErrorMessage name="category_ids" component={FormikError} />
-                </div>
-
-                <div className="col-12 col-md-6 col-lg-8">
-                  {selectedCategories.map((category) => (
-                    <span className="chips_elem" key={category.id}>
-                      <i
-                        className="fas fa-times text-danger"
-                        onClick={() =>
-                          handleRemoveFromSelectedCategories(
-                            category.id,
-                            formik,
-                          )
-                        }
-                      ></i>
-                      {category.value}
-                    </span>
-                  ))}
-                </div>
+                {maincategories == "waiting" ? (
+                  <SpinnerLoad isSmall={true} colorClass={"text-primary"} />
+                ) : maincategories != null ? (
+                  <FormikControl
+                    className="col-12 col-md-6 col-lg-8"
+                    control="multiSelect"
+                    name="category_ids"
+                    options={maincategories}
+                    label="دسته والد"
+                    firstItem="دسته مورد نظر را انتخاب کنید..."
+                    resultType="string"
+                  />
+                ) : null}
 
                 <div className="col-12 col-md-6 col-lg-8">
                   <div className="input-group my-3 dir_ltr">

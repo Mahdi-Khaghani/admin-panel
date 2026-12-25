@@ -1,3 +1,4 @@
+import { ConvertDataToFormData } from "../utils/convertData";
 import httpService from "./httpService";
 
 export const getProductsService = (page, countOnPage, searchChar) => {
@@ -10,3 +11,8 @@ export const getProductsService = (page, countOnPage, searchChar) => {
 export const deleteProductsService = (productId) => {
   return httpService(`/admin/products/${productId}`, "delete");
 };
+
+
+export const creatNewProductService = (data) => {
+  return httpService("/admin/products","post",data.image ? ConvertDataToFormData(data) : data)
+}

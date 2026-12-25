@@ -1,5 +1,5 @@
 import { ErrorMessage, Field } from "formik";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FormikError from "./FormikError";
 
 // if resultType == "string" then:  "1-2-3"  else:   [1,2,3]
@@ -48,6 +48,14 @@ const SearchableSelect = ({
     });
   };
 
+  useEffect(() => {
+    document.querySelector("body").addEventListener("click", () => {
+      setShowItems(false);
+    });
+  }, []);
+  useEffect(() => {
+    setCopyOptions(options);
+  }, [options]);
   return (
     <Field>
       {({ form }) => {
@@ -55,22 +63,29 @@ const SearchableSelect = ({
           <div className={`col-12 ${className}`}>
             <div
               className="input-group mb-3 dir_ltr pointer"
-              onClick={() => setShowItems(!showItems)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowItems(!showItems);
+              }}
             >
               <div className="form-control" id={name + "-select"}>
                 {selectedItems.length > 0 ? (
                   selectedItems.map((selectedItem) => (
                     <span className="chips_elem" key={selectedItem.id}>
-                      <i
-                        className="fas fa-times text-danger"
-                        onClick={(e) =>
+                      <button
+                        type="button"
+                        className="border-0 bg-transparent p-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
                           handleRemovefromSelectedItems(
                             e,
                             selectedItem.id,
                             form,
-                          )
-                        }
-                      ></i>
+                          );
+                        }}
+                      >
+                        <i className="fas fa-times text-danger"></i>
+                      </button>
                       {selectedItem.value}
                     </span>
                   ))

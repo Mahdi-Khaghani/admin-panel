@@ -5,10 +5,17 @@ import { useEffect, useState } from "react";
 import { getCategoriesServices } from "../../services/category";
 import SpinnerLoad from "../../components/SpinnerLoad";
 import PrevPageButton from "../../components/PrevPageButton";
+import SubmitButton from "../../components/form/SubmitButton";
+import { getAllGuaranteesService } from "../../services/guarantee";
+import { getColorsServices } from "../../services/color";
+import { getAllBrandsService } from "../../services/brands";
 
 const AddProduct = () => {
   const [parentCategories, setParentCategories] = useState([]);
-  const [maincategories, setMaincategories] = useState(null);
+  const [mainCategories, setMainCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
+  const [colors, setColors] = useState([]);
+  const [guarantees, setGuarantees] = useState([]);
   const getAllParentCategories = async () => {
     const res = await getCategoriesServices();
     if (res.status == 200) {
@@ -21,23 +28,58 @@ const AddProduct = () => {
   };
 
   const handleSetMainCategories = async (value) => {
-    setMaincategories("waiting");
+    setMainCategories("waiting");
     if (value > 0) {
       const res = await getCategoriesServices(value);
       if (res.status == 200) {
-        setMaincategories(
+        setMainCategories(
           res.data.data.map((d) => {
             return { id: d.id, value: d.title };
           }),
         );
       }
     } else {
-      setMaincategories(null);
+      setMainCategories([]);
     }
   };
 
+  const getAllBrands = async () => {
+    const res = await getAllBrandsService();
+    if (res.status == 200) {
+      setBrands(
+        res.data.data.map((d) => {
+          return { id: d.id, value: d.original_name };
+        }),
+      );
+    }
+  };
+
+  const getAllColors = async () => {
+    const res = await getColorsServices();
+    if (res.status == 200) {
+      setColors(
+        res.data.data.map((d) => {
+          return { id: d.id, value: d.title };
+        }),
+      );
+    }
+  };
+
+  const getAllGuarantees = async () => {
+    const res = await getAllGuaranteesService();
+    if (res.status == 200) {
+      setGuarantees(
+        res.data.data.map((d) => {
+          return { id: d.id, value: d.title };
+        }),
+      );
+    }
+  };
   useEffect(() => {
     getAllParentCategories();
+    getAllBrands();
+    getAllColors();
+    getAllGuarantees();
   }, []);
   return (
     <Formik
@@ -46,6 +88,7 @@ const AddProduct = () => {
       validationSchema={validationSchema}
     >
       {(formik) => {
+        console.log(formik);
         return (
           <Form>
             <div className="container">
@@ -60,237 +103,155 @@ const AddProduct = () => {
                     control="select"
                     name="parentCats"
                     options={parentCategories}
-                    label="دسته والد"
+                    label="دسته والد *"
                     firstItem="دسته مورد نظر را انتخاب کنید..."
                     handleOnChange={handleSetMainCategories}
                   />
                 ) : null}
 
-                {maincategories == "waiting" ? (
+                {mainCategories == "waiting" ? (
                   <SpinnerLoad isSmall={true} colorClass={"text-primary"} />
-                ) : maincategories != null ? (
-                  <FormikControl
-                    className="col-12 col-md-6 col-lg-8"
-                    control="multiSelect"
-                    name="category_ids"
-                    options={maincategories}
-                    label="دسته والد"
-                    firstItem="دسته مورد نظر را انتخاب کنید..."
-                    resultType="string"
-                  />
                 ) : null}
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group my-3 dir_ltr">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="عنوان محصول"
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      عنوان
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  label="دسته اصلی *"
+                  className="col-md-6 col-lg-8"
+                  control="searchableSelect"
+                  options={
+                    typeof mainCategories == "object" ? mainCategories : []
+                  }
+                  name="category_ids"
+                  firstItem="دسته مورد نظر را انتخاب کنبد..."
+                  resultType="string"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="قیمت محصول"
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      قیمت
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="input"
+                  name="title"
+                  type="text"
+                  label="عنوان *"
+                  placeholder="فقط از اعداد و حروف استفاده کنید..."
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="وزن محصول (کیلوگرم)"
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      وزن
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="input"
+                  name="price"
+                  type="number"
+                  label="قیمت *"
+                  placeholder="فقط از اعداد استفاده کنید(تومان)"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <span className="input-group-text justify-content-center">
-                      <i className="fas fa-plus text-success hoverable_text pointer"></i>
-                    </span>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="قسمتی از نام برند را وارد کنید"
-                      list="brandLists"
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      برند
-                    </span>
-                    <datalist id="brandLists">
-                      <option value="سامسونگ" />
-                      <option value="سونی" />
-                      <option value="اپل" />
-                    </datalist>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="input"
+                  name="weight"
+                  type="number"
+                  label="وزن"
+                  placeholder="فقط از اعداد استفاده کنید(گرم)"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-2 dir_ltr">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="قسمتی از نام رنگ را وارد کنید"
-                      list="colorList"
-                    />
-                    <datalist id="colorList">
-                      <option value="مشکی" />
-                      <option value="سفید" />
-                      <option value="قرمز" />
-                    </datalist>
-                    <span className="input-group-text w_6rem justify-content-center">
-                      رنگ
-                    </span>
-                  </div>
-                  <div className="col-12 col-md-6 col-lg-8 mb-3 d-flex">
-                    <span className="color_tag chips_elem d-flex justify-content-center align-items-center pb-2 dir_ltr">
-                      <i className="fas fa-times text-danger hoverable_text"></i>
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="select"
+                  name="brand_id"
+                  label="برند"
+                  options={brands}
+                  firstItem="برند مورد نظر را انتخاب کنید..."
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-2 dir_ltr">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="قسمتی از نام گارانتی را وارد کنید"
-                      list="guarantiList"
-                    />
-                    <datalist id="guarantiList">
-                      <option value="گارانتی فلان 1" />
-                      <option value="گارانتی فلان 2" />
-                      <option value="گارانتی فلان 3" />
-                    </datalist>
-                    <span className="input-group-text w_6rem justify-content-center">
-                      گارانتی
-                    </span>
-                  </div>
-                  <div className="col-12 col-md-6 col-lg-8 mb-3">
-                    <span className="chips_elem">
-                      <i className="fas fa-times text-danger"></i>
-                      گارانتی فلان
-                    </span>
-                    <span className="chips_elem">
-                      <i className="fas fa-times text-danger"></i>
-                      گارانتی فلان
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="searchableSelect"
+                  name="color_ids"
+                  label="رنگ"
+                  options={colors}
+                  firstItem="رنگ مورد نظر را انتخاب کنید..."
+                  resultType="string"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <textarea
-                      type="text"
-                      className="form-control"
-                      placeholder="توضیحات"
-                      rows="5"
-                    ></textarea>
-                    <span className="input-group-text w_6rem justify-content-center">
-                      توضیحات
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="searchableSelect"
+                  name="guarantiees_ids"
+                  label="گارانتی"
+                  options={guarantees}
+                  firstItem="گارانتی مورد نظر را انتخاب کنید..."
+                  resultType="string"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <input
-                      type="file"
-                      className="form-control"
-                      placeholder="تصویر"
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      تصویر
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="textarea"
+                  name="descriptions"
+                  label="توضیحات"
+                  placeholder="فقط از حروف و اعداد استفاده شود"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="یک کلمه در مورد تصویر"
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      توضیح تصویر
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="textarea"
+                  name="short_descriptions"
+                  label="توضیحات کوتاه"
+                  placeholder="فقط از حروف و اعداد استفاده شود"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="با - از هم جدا شوند"
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      تگ ها
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="textarea"
+                  name="cart_descriptions"
+                  label="توضیحات سبد"
+                  placeholder="فقط از حروف و اعداد استفاده شود"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <input
-                      type="number"
-                      className="form-control"
-                      placeholder="فقط عدد"
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      موجودی
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="file"
+                  name="image"
+                  label="تصویر"
+                  placeholder="تصویر"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8">
-                  <div className="input-group mb-3 dir_ltr">
-                    <input
-                      type="number"
-                      className="form-control"
-                      placeholder="فقط عدد "
-                    />
-                    <span className="input-group-text w_6rem justify-content-center">
-                      درصد تخفیف
-                    </span>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="input"
+                  name="alt_image"
+                  type="text"
+                  label="توضیح تصویر"
+                  placeholder="فقط از حروف و اعداد استفاده شود"
+                />
 
-                <div className="col-12 col-md-6 col-lg-8 row justify-content-center">
-                  <div className="form-check form-switch col-5 col-md-2">
-                    <input
-                      className="form-check-input pointer"
-                      type="checkbox"
-                      id="flexSwitchCheckDefault"
-                    />
-                    <label
-                      className="form-check-label pointer"
-                      htmlFor="flexSwitchCheckDefault"
-                    >
-                      وضعیت فعال
-                    </label>
-                  </div>
-                </div>
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="input"
+                  name="keywords"
+                  type="text"
+                  label="کلمات کلیدی"
+                  placeholder="مثلا: تست1-تست2-تست3"
+                />
+
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="input"
+                  name="stock"
+                  type="number"
+                  label="موجودی"
+                  placeholder="فقط از اعداد استفاده شود(عدد)"
+                />
+
+                <FormikControl
+                  className="col-12 col-md-6 col-lg-8"
+                  control="input"
+                  name="discount"
+                  type="number"
+                  label="درصد تخفیف"
+                  placeholder="فقط از اعداد استفاده شود(درصد)"
+                />
 
                 <div className="btn_box text-center col-12 col-md-6 col-lg-8 mt-4">
-                  <button className="btn btn-primary ">ذخیره</button>
+                  <SubmitButton />
+                  <PrevPageButton className="me-2" />
                 </div>
               </div>
             </div>

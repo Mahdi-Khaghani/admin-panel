@@ -1,4 +1,6 @@
 import * as Yup from "yup";
+import { creatNewProductService } from "../../services/products";
+import { Alert } from "../../utils/alert";
 
 export const initialValues = {
   category_ids: "",
@@ -18,8 +20,11 @@ export const initialValues = {
   discount: null,
 };
 
-export const onSubmit = async (values, actions) => {
-  console.log(values, actions);
+export const onSubmit = async (values) => {
+  const res = await creatNewProductService(values)
+  if(res.status == 201){
+    Alert("انجام شد",res.data.message,'success')
+  }
 };
 
 export const validationSchema = Yup.object({

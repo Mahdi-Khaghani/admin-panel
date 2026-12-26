@@ -11,6 +11,7 @@ const SearchableSelect = ({
   label,
   className,
   firstItem,
+  initialItems,
 }) => {
   const [selectedItems, setSelectedItems] = useState([]);
   const [showItems, setShowItems] = useState(false);
@@ -53,9 +54,14 @@ const SearchableSelect = ({
       setShowItems(false);
     });
   }, []);
+
   useEffect(() => {
     setCopyOptions(options);
   }, [options]);
+
+  useEffect(() => {
+    setSelectedItems(initialItems);
+  }, [initialItems]);
   return (
     <Field>
       {({ form }) => {

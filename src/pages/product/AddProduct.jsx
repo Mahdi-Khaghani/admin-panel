@@ -9,19 +9,47 @@ import SubmitButton from "../../components/form/SubmitButton";
 import { getAllGuaranteesService } from "../../services/guarantee";
 import { getColorsServices } from "../../services/color";
 import { getAllBrandsService } from "../../services/brands";
+import { useLocation } from "react-router-dom";
 
 const AddProduct = () => {
+  const location = useLocation();
+  const productToEdit = location.state?.productToEdit;
   const [parentCategories, setParentCategories] = useState([]);
   const [mainCategories, setMainCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [colors, setColors] = useState([]);
   const [guarantees, setGuarantees] = useState([]);
+  const [reInitialValues, setReInitialValues] = useState(null);
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [selectedColors, setSelectedColors] = useState([]);
+  const [selectedGuarantees, setSelectedGuarantees] = useState([]);
+
   const getAllParentCategories = async () => {
     const res = await getCategoriesServices();
     if (res.status == 200) {
       setParentCategories(
         res.data.data.map((d) => {
           return { id: d.id, value: d.title };
+        }),
+      );
+    }
+  };
+
+  const setInitialSelectedValues = () => {
+    if (productToEdit) {
+      setSelectedCategories(
+        productToEdit.categories.map((c) => {
+          return { id: c.id, value: c.title };
+        }),
+      );
+      setSelectedColors(
+        productToEdit.colors.map((c) => {
+          return { id: c.id, value: c.title };
+        }),
+      );
+      setSelectedGuarantees(
+        productToEdit.guarantees.map((c) => {
+          return { id: c.id, value: c.title };
         }),
       );
     }
@@ -80,19 +108,49 @@ const AddProduct = () => {
     getAllBrands();
     getAllColors();
     getAllGuarantees();
+
+    if (productToEdit) {
+      setInitialSelectedValues();
+
+      const updatedProduct = {};
+
+      for (const key in productToEdit) {
+        updatedProduct[key] =
+          productToEdit[key] === null ? "" : productToEdit[key];
+      }
+
+      setReInitialValues({
+        ...updatedProduct,
+        category_ids: productToEdit.categories.map((c) => c.id).join("-"),
+        color_ids: productToEdit.colors.map((c) => c.id).join("-"),
+        guarantee_ids: productToEdit.guarantees.map((g) => g.id).join("-"),
+      });
+    } else {
+      setReInitialValues(null);
+    }
   }, []);
   return (
     <Formik
-      initialValues={initialValues}
-      onSubmit={(values, actions) => onSubmit(values, actions)}
+      initialValues={reInitialValues || initialValues}
+      onSubmit={(values) => onSubmit(values, productToEdit)}
       validationSchema={validationSchema}
+      enableReinitialize
     >
       {(formik) => {
         console.log(formik);
         return (
           <Form>
             <div className="container">
-              <h4 className="text-center my-3">افزودن محصول جدید</h4>
+              <h4 className="text-center my-3">
+                {productToEdit ? (
+                  <>
+                    ویرایش محصول:
+                    <span className="text-primary">{productToEdit.title}</span>
+                  </>
+                ) : (
+                  "افزودن محصول جدید"
+                )}
+              </h4>
               <div className="text-left col-12 col-md-6 col-lg-8 m-auto my-3">
                 <PrevPageButton />
               </div>
@@ -123,6 +181,7 @@ const AddProduct = () => {
                   name="category_ids"
                   firstItem="دسته مورد نظر را انتخاب کنبد..."
                   resultType="string"
+                  initialItems={selectedCategories}
                 />
 
                 <FormikControl
@@ -169,6 +228,7 @@ const AddProduct = () => {
                   options={colors}
                   firstItem="رنگ مورد نظر را انتخاب کنید..."
                   resultType="string"
+                  initialItems={selectedColors}
                 />
 
                 <FormikControl
@@ -179,6 +239,7 @@ const AddProduct = () => {
                   options={guarantees}
                   firstItem="گارانتی مورد نظر را انتخاب کنید..."
                   resultType="string"
+                  initialItems={selectedGuarantees}
                 />
 
                 <FormikControl
@@ -204,14 +265,15 @@ const AddProduct = () => {
                   label="توضیحات سبد"
                   placeholder="فقط از حروف و اعداد استفاده شود"
                 />
-
-                <FormikControl
-                  className="col-12 col-md-6 col-lg-8"
-                  control="file"
-                  name="image"
-                  label="تصویر"
-                  placeholder="تصویر"
-                />
+                {!productToEdit ? (
+                  <FormikControl
+                    className="col-12 col-md-6 col-lg-8"
+                    control="file"
+                    name="image"
+                    label="تصویر"
+                    placeholder="تصویر"
+                  />
+                ) : null}
 
                 <FormikControl
                   className="col-12 col-md-6 col-lg-8"

@@ -1,5 +1,8 @@
 import * as Yup from "yup";
-import { creatNewProductService } from "../../services/products";
+import {
+  creatNewProductService,
+  editProductService,
+} from "../../services/products";
 import { Alert } from "../../utils/alert";
 
 export const initialValues = {
@@ -20,10 +23,19 @@ export const initialValues = {
   discount: null,
 };
 
-export const onSubmit = async (values) => {
-  const res = await creatNewProductService(values)
-  if(res.status == 201){
-    Alert("انجام شد",res.data.message,'success')
+export const onSubmit = async (values, productToEdit) => {
+  console.log("start");
+  if (productToEdit) {
+    console.log("productedit");
+    const res = await editProductService(productToEdit.id, values);
+    if (res.status == 200) {
+      Alert("انجام شد", res.data.message, "success");
+    }
+  } else {
+    const res = await creatNewProductService(values);
+    if (res.status == 201) {
+      Alert("انجام شد", res.data.message, "success");
+    }
   }
 };
 
@@ -37,9 +49,9 @@ export const validationSchema = Yup.object({
       /^[\u0600-\u06FF\sa-zA-Z0-9@!%-.$?&]+$/,
       "فقط از اعداد و خط تیره استفاده شود",
     ),
-  price: Yup.number().required("لطفا این قسمت را پر کنید"),
-  weight: Yup.number(),
-  brand_id: Yup.number(),
+  price: Yup.string().required("لطفا این قسمت را پر کنید"),
+  weight: Yup.string(),
+  brand_id: Yup.string(),
   color_ids: Yup.string().matches(
     /^[0-9\s-]+$/,
     "فقط از اعداد و خط تیره استفاده شود",
@@ -61,13 +73,19 @@ export const validationSchema = Yup.object({
     "فقط از اعداد وحروف استفاده شود",
   ),
   image: Yup.mixed()
+    .nullable()
+    .notRequired()
     .test(
       "filesize",
       "حجم فایل نمی تواند بیشتر از 500 کیلوبایت باشد!",
-      (value) => (!value ? true : value.size <= 500 * 1024),
+      (value) =>
+        !value || typeof value === "string" || value.size <= 500 * 1024,
     )
-    .test("format", "فرمت فایل باید jpg باشد", (value) =>
-      !value ? true : value.type == "image/jpeg",
+    .test(
+      "format",
+      "فرمت فایل باید jpg باشد",
+      (value) =>
+        !value || typeof value === "string" || value.type === "image/jpeg",
     ),
   alt_image: Yup.string().matches(
     /^[\u0600-\u06FF\sa-zA-Z0-9@!%-.$?&]+$/,
@@ -77,6 +95,6 @@ export const validationSchema = Yup.object({
     /^[\u0600-\u06FF\sa-zA-Z0-9@!%-.$?&]+$/,
     "فقط از اعداد وحروف استفاده شود",
   ),
-  stock: Yup.number(),
-  discount: Yup.number(),
+  stock: Yup.string(),
+  discount: Yup.string(),
 });

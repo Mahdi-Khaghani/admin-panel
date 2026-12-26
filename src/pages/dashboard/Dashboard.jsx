@@ -19,8 +19,8 @@ const Dashboard = () => {
       "بهمن",
       "اسفند",
     ];
-    const datapoints = [0, 20, 20, 60, 60, 120, 180, 120, 125, 105, 110, 170];
-    setDashboardChart(labels, datapoints);
+    const datapoints = [0, 20, 20, 60, 60, 120 , 180, 120, 125, 105, 110, 170];
+    setDashboardChart(labels, datapoints); 
   }, []);
   return (
     <div id="dashboard_section" className="dashboard_section main_section">
